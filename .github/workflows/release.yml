@@ -2,35 +2,16 @@ name: Release
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
   workflow_dispatch:
 
+# Cancelling mid-run can leave the release manifest half written.
 concurrency:
-  group: ci-release
-  cancel-in-progress: true
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  lint:
-    name: '🧹 Lint'
-    uses: ./.github/workflows/_lint.yml
-    if:  ${{ !startsWith(github.head_ref, 'renovate/') && github.event.pull_request.draft == false }}
-
-  analize:
-    name: '🔎 Analize'
-    uses: ./.github/workflows/_analyze.yml
-    if:  ${{ !startsWith(github.head_ref, 'renovate/') && github.event.pull_request.draft == false }}
-    secrets: inherit
-
-  test:
-    name: '🧪 Test'
-    uses: ./.github/workflows/_test.yml
-    if:  ${{ !startsWith(github.head_ref, 'renovate/') && github.event.pull_request.draft == false }}
-    secrets: inherit
-
   release:
     name: '🚀 Release'
-    needs: [test, analize, lint]
-    uses: ./.github/workflows/_release.yml
-    if:  ${{ !startsWith(github.head_ref, 'renovate/') && github.event.pull_request.draft == false }}
+    uses: FmTod/workflows/.github/workflows/release.yml@main
+    secrets: inherit

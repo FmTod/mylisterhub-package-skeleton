@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: '🧪 CI'
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    uses: FmTod/workflows/.github/workflows/package-ci.yml@main
+    secrets: inherit
+    with:
+      laravel: '13.*'
+      testbench: '11.*'
+      composer-registry: true
