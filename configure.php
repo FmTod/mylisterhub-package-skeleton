@@ -171,6 +171,13 @@ foreach ($files as $file) {
     };
 }
 
+// The workflows call private FmTod reusable workflows, which the public skeleton repo cannot run.
+@mkdir(__DIR__.'/.github/workflows');
+foreach (glob(__DIR__.'/.github/package-workflows/*.yml') as $workflow) {
+    rename($workflow, __DIR__.'/.github/workflows/'.basename($workflow));
+}
+@rmdir(__DIR__.'/.github/package-workflows');
+
 if (! $useLaravelRay) {
     removeComposerDeps(['spatie/laravel-ray']);
 }

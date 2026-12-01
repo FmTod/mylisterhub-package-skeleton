@@ -6,8 +6,6 @@ on:
 
 jobs:
   dispatch:
-    # The template's own tags would register the unconfigured placeholder package.
-    if: ${{ !github.event.repository.is_template }}
     uses: FmTod/workflows/.github/workflows/notify-registry.yml@main
     secrets: inherit
     with:

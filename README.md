@@ -9,7 +9,7 @@ This repo can be used to scaffold a Laravel package. Follow these steps to get s
 ```bash
 gh repo create FmTod/<name> --private --template FmTod/mylisterhub-package-skeleton --clone
 cd <name>
-php ./configure.php     # replaces the placeholders
+php ./configure.php     # replaces the placeholders and enables the CI/release workflows
 scripts/setup-repo.sh   # applies the shared repo settings (merge options, Main Branch ruleset, Actions, team access)
 bun install             # also installs the commit-msg and pre-push hooks
 ```
