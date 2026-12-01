@@ -1,6 +1,6 @@
 url="$2"
 protected="main"
-ref="refs/pre-push/$protected"
+ref="refs/pre-push/$protected-$$"
 
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac

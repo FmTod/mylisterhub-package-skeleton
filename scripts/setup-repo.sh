@@ -56,7 +56,10 @@ add_caller() {
     echo "  added and committed locally"
   fi
   if [[ -f $caller ]]; then
-    have=$(gh secret list -R "$repo" --json name -q '.[].name'; gh api "repos/$repo/actions/organization-secrets" --jq '.secrets[].name')
+    if ! have=$(gh secret list -R "$repo" --json name -q '.[].name' && gh api "repos/$repo/actions/organization-secrets" --jq '.secrets[].name'); then
+      echo "WARN: could not list the secrets visible to $repo; check by hand that $1 can read them"
+      return
+    fi
     for s in TS_OAUTH_CLIENT_ID TS_OAUTH_SECRET CLIPROXY_API_KEY PR_AGENT_APP_ID PR_AGENT_APP_PRIVATE_KEY; do
       grep -qx "$s" <<<"$have" || echo "WARN: org secret $s not visible to $repo (public repo?); $1 will fail until it is"
     done
