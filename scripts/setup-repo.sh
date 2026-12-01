@@ -52,7 +52,7 @@ add_caller() {
     mkdir -p "$(dirname "$caller")"
     printf '%s\n' "$yaml" >"$caller"
     git -C "$root" add "$caller"
-    git -C "$root" commit -qm "ci: add $1"
+    git -C "$root" commit -qm "ci: add $1" -- "$caller"
     echo "  added and committed locally"
   fi
   if [[ -f $caller ]]; then
@@ -106,6 +106,6 @@ echo "Done: $repo"
 if $in_checkout && ask "Delete scripts/setup-repo.sh and .github/repo-settings/ (no re-sync needed)?"; then
   git -C "$root" rm -rqf scripts/setup-repo.sh .github/repo-settings
   rm -rf "$root/.github/repo-settings"
-  git -C "$root" commit -qm "chore: remove repo setup files"
+  git -C "$root" commit -qm "chore: remove repo setup files" -- scripts/setup-repo.sh .github/repo-settings
   echo "Removed and committed locally; push when ready."
 fi
