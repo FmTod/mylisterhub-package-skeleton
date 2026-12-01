@@ -1,0 +1,8 @@
+{
+    "files": [],
+    "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }],
+    "compilerOptions": {
+        // The shadcn-vue CLI resolves `components.json` aliases from this file only; keep in sync with tsconfig.app.json.
+        "paths": { "@/*": ["./resources/js/*"] }
+    }
+}
