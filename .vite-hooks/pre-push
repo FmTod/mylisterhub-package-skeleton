@@ -2,12 +2,14 @@ remote="$1"
 protected="main"
 
 while read -r local_ref local_sha remote_ref remote_sha; do
-  branch=$(echo "$remote_ref" | sed 's#refs/heads/##')
+  case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac
+  branch=${remote_ref#refs/heads/}
   [ "$branch" = "$protected" ] && continue
   [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
 
+  # FETCH_HEAD, since $1 may be a URL with no remote-tracking refs.
   git fetch -q "$remote" "$protected" 2>/dev/null || continue
-  if git merge-base --is-ancestor "$local_sha" "$remote/$protected"; then
+  if git merge-base --is-ancestor "$local_sha" FETCH_HEAD; then
     echo "REJECTED: '$branch' is already merged into $protected. Cut a new branch instead of reusing this one." >&2
     exit 1
   fi
