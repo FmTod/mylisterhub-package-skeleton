@@ -17,3 +17,5 @@
 /UPGRADING.md       export-ignore
 /phpstan.neon.dist  export-ignore
 /phpstan-baseline.neon  export-ignore
+/.vite-hooks        export-ignore
+/scripts            export-ignore
