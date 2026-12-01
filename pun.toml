@@ -26,10 +26,12 @@ preset = "laravel"
 "classes/prefer-self-in-final" = "error"
 
 [analyse]
-preset = "phpstan/level_4"
+preset = "max"
 paths = ["src", "config", "database"]
 
 [analyse.rules]
+# A package's views are rendered by the host app, and testbench's own welcome view trips it.
+"laravel/unused-view" = "off"
 "deprecated/class" = "on"
 "deprecated/class-constant" = "on"
 "deprecated/constant" = "on"
