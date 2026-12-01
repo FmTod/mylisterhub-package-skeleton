@@ -9,12 +9,10 @@ This repo can be used to scaffold a Laravel package. Follow these steps to get s
 ```bash
 gh repo create FmTod/<name> --private --template FmTod/mylisterhub-package-skeleton --clone
 cd <name>
-php ./configure.php     # replaces the placeholders and enables the CI/release workflows
-scripts/setup-repo.sh   # applies the shared repo settings (merge options, Main Branch ruleset, Actions, team access)
-bun install             # also installs the commit-msg and pre-push hooks
+php ./configure.php
 ```
 
-`scripts/setup-repo.sh` comes from `FmTod/mylisterhub-repo-template`; see its README for the optional PR Agent and Open Code Review workflows. Releases are cut by release-please from conventional commits.
+`configure.php` replaces the placeholders, enables the CI/release workflows, and asks whether to keep the Vue frontend (dropping it removes its files and the commit hooks) and whether to apply the shared repo settings: merge options, Main Branch ruleset, Actions and team access via `scripts/setup-repo.sh`. That script comes from `FmTod/mylisterhub-repo-template`; see its README for the optional PR Agent and Open Code Review workflows. Releases are cut by release-please from conventional commits.
 ---
 <!--/delete-->
 This is where your description should go. Limit it to a paragraph or two. Consider adding a small example.
@@ -60,6 +58,7 @@ $variable = new MyListerHub\Skeleton();
 echo $variable->echoPhrase('Hello, MyListerHub!');
 ```
 
+<!--frontend-->
 ## Frontend
 
 Vue components ship as a Vue plugin built into `dist/` (committed, since the host app imports it from `vendor/`). They use Tailwind and [shadcn-vue](https://www.shadcn-vue.com) over the host app's design tokens; `vue`, `reka-ui` and the other `peerDependencies` come from the host app and are never bundled.
@@ -80,6 +79,7 @@ import '$/mylisterhub/:package_slug/dist/plugin.css';
 app.use(Plugin);
 ```
 
+<!--/frontend-->
 ## Testing
 
 ```bash
