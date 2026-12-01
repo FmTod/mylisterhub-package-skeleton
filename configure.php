@@ -84,14 +84,27 @@ function removeComposerDeps(array $names): void
     file_put_contents(__DIR__.'/composer.json', json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 }
 
-function removeReadmeParagraphs(string $file): void
+function removeReadmeParagraphs(string $file, string $tag = 'delete'): void
 {
     $contents = file_get_contents($file);
 
     file_put_contents(
         $file,
-        preg_replace('/<!--delete-->.*<!--\/delete-->/s', '', $contents) ?: $contents
+        preg_replace("/<!--{$tag}-->.*<!--\\/{$tag}-->\\n?/s", '', $contents) ?: $contents
     );
+}
+
+function removePath(string $path): void
+{
+    if (is_dir($path) && ! is_link($path)) {
+        foreach (array_diff(scandir($path), ['.', '..']) as $entry) {
+            removePath($path.DIRECTORY_SEPARATOR.$entry);
+        }
+
+        rmdir($path);
+    } elseif (file_exists($path) || is_link($path)) {
+        unlink($path);
+    }
 }
 
 function determineSeparator(string $path): string
@@ -106,7 +119,7 @@ function replaceForWindows(): array
 
 function replaceForAllOtherOSes(): array
 {
-    return explode(PHP_EOL, run('grep -E -r -l -i ":author|:vendor|:package|MyListerHub|skeleton|migration_table_name|vendor_name|vendor_slug|author@domain.com" --exclude-dir=vendor ./* ./.github/* | grep -v '.basename(__FILE__)));
+    return explode(PHP_EOL, run('grep -E -r -l -i ":author|:vendor|:package|MyListerHub|skeleton|migration_table_name|vendor_name|vendor_slug|author@domain.com" --exclude-dir=vendor --exclude-dir=node_modules ./* ./.github/* | grep -v '.basename(__FILE__)));
 }
 
 $authorName = ask('Author name', run('git config user.name'));
@@ -125,6 +138,8 @@ $className = ask('Class name', titleCase($packageName));
 $description = ask('Package description', "This is my package {$packageSlug}");
 
 $useLaravelRay = confirm('Use Ray for debugging?', true);
+$useFrontend = confirm('Include the Vue frontend (Tailwind + shadcn-vue plugin)?', true);
+$setupRepo = confirm('Apply the shared GitHub repo settings (scripts/setup-repo.sh)?', true);
 
 writeln('------');
 writeln("Author     : {$authorName} ({$authorUsername}, {$authorEmail})");
@@ -134,6 +149,8 @@ writeln("Class Name : {$className}");
 writeln('---');
 writeln('Packages & Utilities');
 writeln('Use Ray App          : '.($useLaravelRay ? 'yes' : 'no'));
+writeln('Vue frontend         : '.($useFrontend ? 'yes' : 'no'));
+writeln('Repo settings        : '.($setupRepo ? 'yes' : 'no'));
 writeln('------');
 
 writeln('This script will replace the above values in all relevant files in the project directory.');
@@ -171,10 +188,30 @@ foreach ($files as $file) {
     };
 }
 
+// The workflows call private FmTod reusable workflows, which the public skeleton repo cannot run.
+@mkdir(__DIR__.'/.github/workflows');
+foreach (glob(__DIR__.'/.github/package-workflows/*.yml') as $workflow) {
+    rename($workflow, __DIR__.'/.github/workflows/'.basename($workflow));
+}
+@rmdir(__DIR__.'/.github/package-workflows');
+
 if (! $useLaravelRay) {
     removeComposerDeps(['spatie/laravel-ray']);
 }
 
+if (! $useFrontend) {
+    $frontend = ['package.json', 'bun.lock', 'node_modules', 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json',
+        'components.json', 'commitlint.config.ts', '.vite-hooks', 'dist', 'resources/js', 'resources/css'];
+    array_map(fn (string $path) => removePath(__DIR__.'/'.$path), $frontend);
+    removeReadmeParagraphs(__DIR__.'/README.md', 'frontend');
+} else {
+    replaceInFile(__DIR__.'/README.md', ["<!--frontend-->\n" => '', "<!--/frontend-->\n" => '']);
+    passthru('bun install', $bunExit);
+    $bunExit === 0 || writeln('`bun install` failed; run it later to install the frontend and its git hooks.');
+}
+
 confirm('Execute `composer install` and run tests?') && run('composer install && composer test');
+
+$setupRepo && passthru('bash '.escapeshellarg(__DIR__.'/scripts/setup-repo.sh'));
 
 confirm('Let this script delete itself?', true) && unlink(__FILE__);

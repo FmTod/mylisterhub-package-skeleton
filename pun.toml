@@ -1,0 +1,40 @@
+[extensions]
+laravel = "on"
+pest = "on"
+phpunit = "on"
+carbon = "on"
+mockery = "on"
+
+[format]
+preset = "laravel"
+
+[lint.rules]
+"refactor/rename-phpdoc-tag" = "error"
+"functions/no-unused-closure-use" = "error"
+"style/no-alias-function" = "error"
+"statements/no-empty" = "error"
+"phpdoc/no-superfluous-tags" = { allow-mixed = true, allow-unused-params = true }
+"functions/no-unreachable-default-argument-value" = "error"
+"imports/no-unused" = "error"
+"control-flow/no-useless-return" = "error"
+"style/require-ordered-traits" = "error"
+"phpunit/require-method-casing" = { case = "snake-case" }
+"phpunit/require-protected-setup" = "error"
+"phpdoc/no-access" = "error"
+"phpdoc/no-package" = "error"
+"phpdoc/no-useless-inheritdoc" = "error"
+"classes/prefer-self-in-final" = "error"
+
+[analyse]
+preset = "max"
+paths = ["src", "config", "database"]
+
+[analyse.rules]
+# A package's views are rendered by the host app, and testbench's own welcome view trips it.
+"laravel/unused-view" = "off"
+"deprecated/class" = "on"
+"deprecated/class-constant" = "on"
+"deprecated/constant" = "on"
+"deprecated/function" = "on"
+"deprecated/method" = "on"
+"deprecated/property" = "on"

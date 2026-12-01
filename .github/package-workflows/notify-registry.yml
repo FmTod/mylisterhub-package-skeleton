@@ -1,0 +1,12 @@
+name: Notify Composer Registry
+
+on:
+  push:
+    tags: ['*']
+
+jobs:
+  dispatch:
+    uses: FmTod/workflows/.github/workflows/notify-registry.yml@main
+    secrets: inherit
+    with:
+      package: mylisterhub/:package_slug

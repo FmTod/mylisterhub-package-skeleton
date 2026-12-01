@@ -1,0 +1,17 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Cancelling mid-run can leave the release manifest half written.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: '🚀 Release'
+    uses: FmTod/workflows/.github/workflows/release.yml@main
+    secrets: inherit
