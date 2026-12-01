@@ -43,7 +43,7 @@ private_source=$(gh api "repos/$repo" --jq '.private and (.fork | not)')
 
 # Usage: add_caller <name> <workflow file>, caller YAML on stdin.
 add_caller() {
-  local caller="$root/.github/workflows/$2" yaml s have
+  local caller="$root/.github/workflows/$2" yaml s have exists=false
   yaml=$(cat)
   echo "$1"
   # Org secrets only reach private repos, and fork PRs are never reviewed.
@@ -55,7 +55,13 @@ add_caller() {
     git -C "$root" commit -qm "ci: add $1" -- "$caller"
     echo "  added and committed locally"
   fi
-  if [[ -f $caller ]]; then
+  # Outside a checkout of the target, the local file belongs to another repo.
+  if $in_checkout; then
+    [[ -f $caller ]] && exists=true
+  else
+    gh api "repos/$repo/contents/.github/workflows/$2" --silent 2>/dev/null && exists=true
+  fi
+  if $exists; then
     if ! have=$(gh secret list -R "$repo" --json name -q '.[].name' && gh api "repos/$repo/actions/organization-secrets" --jq '.secrets[].name'); then
       echo "WARN: could not list the secrets visible to $repo; check by hand that $1 can read them"
       return
